@@ -45,7 +45,7 @@ void init_uart()
 	TH1 = 0xFD;
 	TL1 = 0xFD;
 
-	/* set uartfor serial mode: 1 and REN = 1 (0b0101) */
+	/* set uart for serial mode: 1 and REN = 1 (0b0101) */
 
 	SCON = 0x50;
 
@@ -82,5 +82,3 @@ int putchar(int c)
 
 	return c;
 }
-
-// To do: add configurable baud rate e.g. init_uart(9600);

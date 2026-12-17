@@ -29,7 +29,7 @@ uint16_t ds18b20_read_temp(void)
 	ow_write_byte(DS18B20_SKIP_ROM);
 	ow_write_byte(DS18B20_CONVERT_T);
 
-	/* 12-bit conversion takes up to 750ms : fixme schedule this */
+	/* 12-bit conversion takes up to 750ms */
 
        	for (i = 0; i < 750; i++)
 		ow_delay_us(1000);

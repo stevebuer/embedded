@@ -4,7 +4,9 @@
  * Olympic College
  */
 
-void delay_ms(unsigned int ms)
+#include "delay.h"
+
+void delay_ms(uint16_t ms)
 {                       
         unsigned int i, j;
                         

@@ -49,5 +49,5 @@ Recovery between slots: ≥1 µs minimum (may use more for margin)
 
 ## References
 
-
+1. [Wikipedia: 1-Wire](https://en.wikipedia.org/wiki/1-Wire)
 
