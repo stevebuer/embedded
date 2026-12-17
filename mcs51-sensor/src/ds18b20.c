@@ -9,35 +9,35 @@
 #include <mcs51/8052.h>
 #include <stdint.h>
 #include <stdio.h>
-#include "system.h"
 #include "onewire.h"
+#include "ds18b20.h"
+#include "timer.h"
 
 /* DS18B20 commands */
 
-#define DS18B20_SKIP_ROM      0xCC
 #define DS18B20_CONVERT_T     0x44
 #define DS18B20_READ_SCRATCH  0xBE
 
-uint16_t ds18b20_read_temp(void)
+uint16_t ds18b20_read_raw(void)
 {
 	uint8_t lsb, msb;
-        uint16_t i;
 
 	if (!ow_reset())
         	return 0xFFFF;
 
-	ow_write_byte(DS18B20_SKIP_ROM);
+	/* 12-bit conversion takes ~750ms */
+
+	ow_write_byte(ONEWIRE_SKIP_ROM);
 	ow_write_byte(DS18B20_CONVERT_T);
 
-	/* 12-bit conversion takes up to 750ms */
+	delay_ms(1000);
 
-       	for (i = 0; i < 750; i++)
-		ow_delay_us(1000);
+	/* read raw value */
 
 	if (!ow_reset())
 		return 0xFFFF;
 
-	ow_write_byte(DS18B20_SKIP_ROM);
+	ow_write_byte(ONEWIRE_SKIP_ROM);
 	ow_write_byte(DS18B20_READ_SCRATCH);
 
 	lsb = ow_read_byte();
@@ -46,6 +46,14 @@ uint16_t ds18b20_read_temp(void)
 	return ((uint16_t) msb << 8) | lsb;
 }
 
+/* convert and return as a text string */
+
+char *ds18b20_read(void)
+{
+	return NULL;
+}
+
+#if 0
 /* scheduler task */
 
 void task_temperature(void)
@@ -85,3 +93,4 @@ void task_temperature(void)
 	
 	puts(buf);
 }
+#endif

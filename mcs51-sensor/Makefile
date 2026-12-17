@@ -1,4 +1,4 @@
-PROJECT = firmware
+PROJECT = onewire
 
 SRC_DIR = src
 INC_DIR = inc
@@ -29,6 +29,10 @@ clean:
 	rm -rf $(BUILD_DIR) *.ihx *.lk *.map *.mem *.rst *.sym
 
 sim:
-	s51 -S port=8051 t 8052 build/firmware.ihx
+	s51 -S port=8051 t 8052 build/onewire.ihx
 
-.PHONY: all clean sim
+flash:
+	stcgal -P stc89 -p /dev/ttyUSB0 -b 9600 $(BUILD_DIR)/$(PROJECT).ihx
+
+.PHONY: all clean sim flash
+
