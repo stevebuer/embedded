@@ -8,9 +8,11 @@ FLASH_DRIVER ?= rf2500
 
 TARGET = build/msp430-sensor
 SOURCES = $(wildcard src/*.c)
-OBJECTS = $(SOURCES:src/%.c=build/%.o)
+DRIVER_SOURCES = $(wildcard drivers/*.c)
+OBJECTS = $(SOURCES:src/%.c=build/%.o) \
+	$(DRIVER_SOURCES:drivers/%.c=build/%.o)
 
-CFLAGS = -mmcu=$(MCU) -Iinc -I$(TI_TOOLCHAIN)/include -Wall
+CFLAGS = -mmcu=$(MCU) -Iinc -Idrivers -I$(TI_TOOLCHAIN)/include -Wall
 LDFLAGS = -L$(TI_TOOLCHAIN)/include
 
 all: $(TARGET).elf
@@ -19,6 +21,9 @@ $(TARGET).elf: $(OBJECTS)
 	$(CC) $(CFLAGS) $(LDFLAGS) $(OBJECTS) -o $@
 
 build/%.o: src/%.c | build
+	$(CC) $(CFLAGS) -c $< -o $@
+
+build/%.o: drivers/%.c | build
 	$(CC) $(CFLAGS) -c $< -o $@
 
 build:

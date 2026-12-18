@@ -21,12 +21,18 @@ Low-power device oriented toward battery-powered applications.
 
 ## Sensors
 
-* Todo
+* DHT11 Temperature and Humidity Sensor (P1.4)
+
+## Communication
+
+* 433 Mhz ASK/OOK 
 
 ## Serial Monitor
 
+The jumper block J3 needs to be configured with the TX/RX jumpers in the horizontal orientation for HW UART.
+
 ```
-picocom -b 9600 /dev/ttyACM0
+mincom -b 9600 -D /dev/ttyACM0
 ```
 
 ## Toolchain
@@ -47,3 +53,6 @@ picocom -b 9600 /dev/ttyACM0
 
 * [MSP430F2/G2 User Guide](https://www.ti.com/lit/ug/slau144k/slau144k.pdf?ts=1787026635784)
 * [MSP430 GCC User Guide](https://www.ti.com/lit/ug/slau646f/slau646f.pdf?ts=1787092217835&ref_url=https%253A%252F%252Fwww.ti.com%252Ftool%252FMSP430-GCC-OPENSOURCE)
+* [DHT11 Datasheet](https://www.mouser.com/datasheet/2/758/DHT11-Technical-Data-Sheet-Translated-Version-1143054.pdf)
+* [RadioHead 433 Mhz Library](https://www.airspayce.com/mikem/arduino/RadioHead)
+* [RadioHead Github Fork](https://github.com/hallard/RadioHead)

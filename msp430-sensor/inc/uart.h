@@ -1,2 +1,5 @@
-void init_uart();
-unsigned char uart_getchar();
+void init_uart(void);
+unsigned char uart_getchar(void);
+#undef putchar
+int putchar(int); 
+
