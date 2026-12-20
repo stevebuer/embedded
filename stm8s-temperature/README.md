@@ -1,8 +1,8 @@
-# STM8S AHT20 Sensor Monitor
+# STM8S AHT20 Sensor
 
-<img src="aht20-monitor.png" width="400">
+<img src="stm8s-breadboard.jpg" width="400">
 
-Outputs raw [AHT20 sensor](AHT20.md) readings to IOT hub for reporting.
+Outputs raw [AHT20 sensor](AHT20.md) readings for transmission to IOT hub.
 
 ## Configuration
 
