@@ -1,5 +1,5 @@
 /*
- * Arm Cortex AX.25 Decoder
+ * Arm Cortex M0 AX.25 Decoder
  */
 
 #include <stdint.h>

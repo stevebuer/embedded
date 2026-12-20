@@ -49,10 +49,9 @@ A [TCL script](hex2temp.tcl) is available to perform the conversion on the host 
 
 ## Debugging
 
-Debugging at various stages was performed vi serial and with a DSO.
+Debugging at various stages was performed via serial and with a DSO.
 
-<img src="1wire-scope.jpg" width="200">
-<img src="1wire-terminal.jpg" width="200">
+<img src="1wire-scope.jpg" width="300"> <img src="1wire-terminal.jpg" width="300">
 
 # References
 

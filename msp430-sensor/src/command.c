@@ -10,6 +10,7 @@
 #include <stdio.h>
 #include "uart.h"
 #include "fmt.h"
+#include "adc.h"
 
 #undef putchar
 
@@ -52,6 +53,12 @@ void process_cmd()
 			usp++;
 			break;
 
+		/* read internal temp sensor via ADC */
+
+		case 'a':
+			puts(read_adc_temp());
+			break;
+
 		/* toggle led */
 
 		case 'l':
@@ -66,25 +73,16 @@ void process_cmd()
 			break;
 
 		case '+':
-			if (*usp >= 2)  {
-				ust[*usp - 1] = ust[*usp] + ust[*usp - 1];
-				usp--;
-			} else 
-				goto error; 
+			ust[*usp - 1] = ust[*usp] + ust[*usp - 1];
+			usp--;
 			break;
 
 		/* cmd error */
 
-		error:
 		default:
 			putchar('?');
 			break;
 	}
 
-	putchar('\r'); // fixme in putchar
-	putchar('\n');
-	putchar('o');
-	putchar('k');
-	putchar(' ');
+	puts("\r\nok ");
 }
-

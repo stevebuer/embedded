@@ -2,6 +2,8 @@
 
 Board: TI Launchpad (MSP430)
 
+<img src="https://energia.nu/pinmaps/img/LaunchPadMSP430G2452-v1.5.jpg" width="200">
+
 Low-power device oriented toward battery-powered applications.
 
 * 16 bit RISC core
@@ -34,6 +36,16 @@ The jumper block J3 needs to be configured with the TX/RX jumpers in the horizon
 ```
 mincom -b 9600 -D /dev/ttyACM0
 ```
+
+### Monitor Commands
+
+* 0-9: push a number onto the user stack
+* a: read internal ADC temp sensor
+* l: toggle LED1
+* s: print user stack
+* +: add top 2 stack values
+* \*: multiply top 2 stack values
+* .: pop top of stack and print
 
 ## Toolchain
 

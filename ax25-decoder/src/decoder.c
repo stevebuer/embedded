@@ -90,10 +90,11 @@ int8_t frame_decoder_process(frame_decoder_t *fd, uint8_t bit)
             {
                 if (fd->bit_buffer == AX25_FLAG)
                 {
+                    /* Found a flag - start/end of frame */
                     fd->frame_flags_seen++;
                     
-                    /* Start of frame on second flag */
-                    if (fd->frame_flags_seen >= 2)
+                    /* Start collecting frame data after the first flag */
+                    if (fd->frame_flags_seen >= 1)
                     {
                         fd->state = STATE_IN_FRAME;
                         fd->frame_length = 0;
@@ -101,10 +102,6 @@ int8_t frame_decoder_process(frame_decoder_t *fd, uint8_t bit)
                         fd->stuff_count = 0;
                         fd->bits_since_flag = 0;
                     }
-                }
-                else
-                {
-                    fd->frame_flags_seen = 0;  /* Reset if not a flag */
                 }
                 
                 fd->bit_buffer = 0;
@@ -136,13 +133,7 @@ int8_t frame_decoder_process(frame_decoder_t *fd, uint8_t bit)
             /* When byte is complete */
             if (fd->bit_count == 8)
             {
-                /* Update FCS before adding to frame */
-                for (int i = 0; i < 8; i++)
-                {
-                    update_fcs(&fd->fcs, (fd->bit_buffer >> (7 - i)) & 1);
-                }
-                
-                /* Check for frame end flag (0x7E) */
+                /* Check for frame end flag (0x7E) first */
                 if (fd->bit_buffer == AX25_FLAG)
                 {
                     /* End of frame */
@@ -155,21 +146,25 @@ int8_t frame_decoder_process(frame_decoder_t *fd, uint8_t bit)
                     /* Frame is complete, length is ready */
                     return 1;
                 }
+                
+                /* Update FCS before adding byte to frame */
+                for (int i = 0; i < 8; i++)
+                {
+                    update_fcs(&fd->fcs, (fd->bit_buffer >> (7 - i)) & 1);
+                }
+                
+                /* Add byte to frame */
+                if (fd->frame_length < AX25_MAX_FRAME_LEN)
+                {
+                    fd->frame_buffer[fd->frame_length++] = fd->bit_buffer;
+                }
                 else
                 {
-                    /* Add byte to frame */
-                    if (fd->frame_length < AX25_MAX_FRAME_LEN)
-                    {
-                        fd->frame_buffer[fd->frame_length++] = fd->bit_buffer;
-                    }
-                    else
-                    {
-                        /* Frame too long */
-                        fd->state = STATE_SYNCING;
-                        fd->frame_flags_seen = 0;
-                        fd->sync_losses++;
-                        return -1;
-                    }
+                    /* Frame too long */
+                    fd->state = STATE_SYNCING;
+                    fd->frame_flags_seen = 0;
+                    fd->sync_losses++;
+                    return -1;
                 }
                 
                 fd->bit_count = 0;
