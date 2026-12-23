@@ -1,0 +1,146 @@
+digraph AX25_Decoder_Architecture {
+    rankdir=TB;
+    bgcolor=white;
+    fontname="Arial";
+    
+    node [fontname="Arial", fontsize=10];
+    edge [fontname="Arial", fontsize=9];
+    
+    /* Main application */
+    subgraph cluster_app {
+        style=filled;
+        fillcolor=lightyellow;
+        label="Host Test Application";
+        fontsize=12;
+        
+        main [label="main()\nWAV file processing\nDecoder pipeline\nStatistics gathering", 
+              shape=box, style=filled, fillcolor=lightblue];
+    }
+    
+    /* Audio input layer */
+    subgraph cluster_input {
+        style=filled;
+        fillcolor="#F0F0F0";
+        label="Audio Input Layer";
+        fontsize=12;
+        
+        libsnd [label="libsndfile\nFlexible audio I/O\nHandles all PCM formats", 
+                shape=box, style=filled, fillcolor=lightcyan];
+        samples_buf [label="Audio Buffer\n(4096 samples max)\nFloat normalized\n[-1.0, 1.0]", 
+                     shape=box, style=filled, fillcolor=lightyellow];
+    }
+    
+    /* FSK Detection layer */
+    subgraph cluster_fsk {
+        style=filled;
+        fillcolor="#F0F0F0";
+        label="FSK Detection Layer";
+        fontsize=12;
+        
+        block_buf [label="Sample Block\n(64 samples)\nAccumulator", 
+                   shape=box, style=filled, fillcolor=lightyellow];
+        
+        subgraph cluster_goertzel {
+            style=filled;
+            fillcolor=white;
+            label="Goertzel Filters";
+            
+            mark_filter [label="Mark Filter\n1200 Hz", shape=box, style=filled, fillcolor=lightgreen];
+            space_filter [label="Space Filter\n2200 Hz", shape=box, style=filled, fillcolor=lightgreen];
+        }
+        
+        fsk_compare [label="Compare Powers\nMark > Space?\n→ Symbol (0 or 1)", 
+                     shape=diamond, style=filled, fillcolor=lightyellow];
+    }
+    
+    /* Bit Decoder layer */
+    subgraph cluster_bitdec {
+        style=filled;
+        fillcolor="#F0F0F0";
+        label="Bit Decoder Layer";
+        fontsize=12;
+        
+        nrzi_state [label="NRZI State\nlast_symbol\nlast_bit", 
+                    shape=box, style=filled, fillcolor=lightyellow];
+        
+        nrzi_decoder [label="NRZI Decoder\nno transition → 1\ntransition → 0", 
+                      shape=box, style=filled, fillcolor=lightblue];
+    }
+    
+    /* Frame Decoder layer */
+    subgraph cluster_framedec {
+        style=filled;
+        fillcolor="#F0F0F0";
+        label="Frame Decoder Layer";
+        fontsize=12;
+        
+        frame_state [label="Frame State Machine\nSTATE_SYNCING\nSTATE_IN_FRAME\nSTATE_COMPLETE", 
+                     shape=box, style=filled, fillcolor=lightyellow];
+        
+        sync_detect [label="Sync Detection\nLook for 0x7E\n(01111110)", 
+                     shape=box, style=filled, fillcolor=lightblue];
+        
+        bit_stuff [label="Bit Stuffing Removal\nSkip after 5×1s", 
+                   shape=box, style=filled, fillcolor=lightblue];
+        
+        frame_buf [label="Frame Buffer\n(up to 160 bytes)\nAccumulate bytes", 
+                   shape=box, style=filled, fillcolor=lightyellow];
+        
+        crc_calc [label="CRC-CCITT\nCalc during recv\nCompare at end", 
+                  shape=box, style=filled, fillcolor=lightcyan];
+    }
+    
+    /* Output layer */
+    subgraph cluster_output {
+        style=filled;
+        fillcolor="#F0F0F0";
+        label="Output & Analysis";
+        fontsize=12;
+        
+        packets [label="Complete Packets\nRaw frame bytes\nFCS validation", 
+                 shape=box, style=filled, fillcolor=lightgreen];
+        
+        stats [label="Statistics\nFrames found\nCRC pass/fail\nMark/Space counts", 
+               shape=box, style=filled, fillcolor=lavender];
+    }
+    
+    /* Connection from main */
+    main -> libsnd;
+    
+    /* Audio flow */
+    libsnd -> samples_buf [label="PCM samples"];
+    samples_buf -> block_buf [label="64 samples"];
+    
+    /* FSK flow */
+    block_buf -> mark_filter;
+    block_buf -> space_filter;
+    mark_filter -> fsk_compare [label="magnitude"];
+    space_filter -> fsk_compare [label="magnitude"];
+    fsk_compare -> nrzi_state [label="Symbol 0 or 1"];
+    
+    /* Bit decode flow */
+    nrzi_state -> nrzi_decoder [label="compare\nwith last"];
+    nrzi_decoder -> frame_state [label="Bit 0 or 1"];
+    
+    /* Frame decode flow */
+    frame_state -> sync_detect [label="in SYNCING"];
+    sync_detect -> bit_stuff [label="after sync"];
+    bit_stuff -> frame_buf [label="accumulate"];
+    frame_buf -> crc_calc [label="on 0x7E"];
+    crc_calc -> packets [label="complete\nframe"];
+    
+    /* Output flow */
+    packets -> stats;
+    
+    /* Legend */
+    subgraph cluster_legend {
+        style=dashed;
+        label="Processing Blocks";
+        fontsize=11;
+        
+        leg1 [label="Portable Code (same on host & target)", fillcolor=lightblue, shape=box, style=filled];
+        leg2 [label="Hardware-specific Stub (host only)", fillcolor=lightcyan, shape=box, style=filled];
+        leg3 [label="Data/State", fillcolor=lightyellow, shape=box, style=filled];
+        leg4 [label="DSP Processing", fillcolor=lightgreen, shape=box, style=filled];
+    }
+}

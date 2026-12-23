@@ -1,0 +1,400 @@
+                                      1 ;--------------------------------------------------------
+                                      2 ; File Created by SDCC : free open source ANSI-C Compiler
+                                      3 ; Version 4.2.0 #13081 (Linux)
+                                      4 ;--------------------------------------------------------
+                                      5 	.module command
+                                      6 	.optsdcc -mstm8
+                                      7 	
+                                      8 ;--------------------------------------------------------
+                                      9 ; Public variables in this module
+                                     10 ;--------------------------------------------------------
+                                     11 	.globl _get_ticks
+                                     12 	.globl _Toggle
+                                     13 	.globl _memset
+                                     14 	.globl _putchar
+                                     15 	.globl _puts
+                                     16 	.globl _printf
+                                     17 	.globl _cmd_buf
+                                     18 	.globl _init_cmd
+                                     19 	.globl _process_cmd
+                                     20 ;--------------------------------------------------------
+                                     21 ; ram data
+                                     22 ;--------------------------------------------------------
+                                     23 	.area DATA
+      000000                         24 _arg_stack:
+      000000                         25 	.ds 8
+                                     26 ;--------------------------------------------------------
+                                     27 ; ram data
+                                     28 ;--------------------------------------------------------
+                                     29 	.area INITIALIZED
+      000000                         30 _cmd_buf::
+      000000                         31 	.ds 1
+      000001                         32 _arg_sp:
+      000001                         33 	.ds 1
+                                     34 ;--------------------------------------------------------
+                                     35 ; absolute external ram data
+                                     36 ;--------------------------------------------------------
+                                     37 	.area DABS (ABS)
+                                     38 
+                                     39 ; default segment ordering for linker
+                                     40 	.area HOME
+                                     41 	.area GSINIT
+                                     42 	.area GSFINAL
+                                     43 	.area CONST
+                                     44 	.area INITIALIZER
+                                     45 	.area CODE
+                                     46 
+                                     47 ;--------------------------------------------------------
+                                     48 ; global & static initialisations
+                                     49 ;--------------------------------------------------------
+                                     50 	.area HOME
+                                     51 	.area GSINIT
+                                     52 	.area GSFINAL
+                                     53 	.area GSINIT
+                                     54 ;--------------------------------------------------------
+                                     55 ; Home
+                                     56 ;--------------------------------------------------------
+                                     57 	.area HOME
+                                     58 	.area HOME
+                                     59 ;--------------------------------------------------------
+                                     60 ; code
+                                     61 ;--------------------------------------------------------
+                                     62 	.area CODE
+                                     63 ;	../command.c: 27: static void stack_clear()
+                                     64 ;	-----------------------------------------
+                                     65 ;	 function stack_clear
+                                     66 ;	-----------------------------------------
+      000000                         67 _stack_clear:
+                                     68 ;	../command.c: 29: memset(arg_stack, 0, sizeof(arg_stack));
+      000000 4B 08            [ 1]   69 	push	#0x08
+      000002 4B 00            [ 1]   70 	push	#0x00
+      000004 5F               [ 1]   71 	clrw	x
+      000005 89               [ 2]   72 	pushw	x
+      000006 AEr00r00         [ 2]   73 	ldw	x, #(_arg_stack+0)
+      000009 CDr00r00         [ 4]   74 	call	_memset
+                                     75 ;	../command.c: 30: arg_sp = 0;
+      00000C 72 5Fu00u01      [ 1]   76 	clr	_arg_sp+0
+                                     77 ;	../command.c: 31: }
+      000010 81               [ 4]   78 	ret
+                                     79 ;	../command.c: 33: static void stack_push()
+                                     80 ;	-----------------------------------------
+                                     81 ;	 function stack_push
+                                     82 ;	-----------------------------------------
+      000011                         83 _stack_push:
+                                     84 ;	../command.c: 35: if (arg_sp == USER_STACK_SIZE)
+      000011 C6u00u01         [ 1]   85 	ld	a, _arg_sp+0
+      000014 A1 08            [ 1]   86 	cp	a, #0x08
+      000016 26 04            [ 1]   87 	jrne	00102$
+      000018 81               [ 4]   88 	ret
+      000019 20 01            [ 2]   89 	jra	00102$
+                                     90 ;	../command.c: 36: return;
+      00001B 81               [ 4]   91 	ret
+      00001C                         92 00102$:
+                                     93 ;	../command.c: 40: arg_stack[arg_sp++] = cmd_buf - 48;
+      00001C C6u00u01         [ 1]   94 	ld	a, _arg_sp+0
+      00001F 72 5Cu00u01      [ 1]   95 	inc	_arg_sp+0
+      000023 5F               [ 1]   96 	clrw	x
+      000024 97               [ 1]   97 	ld	xl, a
+      000025 1Cr00r00         [ 2]   98 	addw	x, #(_arg_stack+0)
+      000028 C6u00u00         [ 1]   99 	ld	a, _cmd_buf+0
+      00002B A0 30            [ 1]  100 	sub	a, #0x30
+      00002D F7               [ 1]  101 	ld	(x), a
+                                    102 ;	../command.c: 41: }
+      00002E 81               [ 4]  103 	ret
+                                    104 ;	../command.c: 43: static void stack_plus()
+                                    105 ;	-----------------------------------------
+                                    106 ;	 function stack_plus
+                                    107 ;	-----------------------------------------
+      00002F                        108 _stack_plus:
+      00002F 88               [ 1]  109 	push	a
+                                    110 ;	../command.c: 47: a = arg_stack[--arg_sp];
+      000030 72 5Au00u01      [ 1]  111 	dec	_arg_sp+0
+      000034 5F               [ 1]  112 	clrw	x
+      000035 C6u00u01         [ 1]  113 	ld	a, _arg_sp+0
+      000038 97               [ 1]  114 	ld	xl, a
+      000039 D6u00u00         [ 1]  115 	ld	a, (_arg_stack+0, x)
+      00003C 6B 01            [ 1]  116 	ld	(0x01, sp), a
+                                    117 ;	../command.c: 48: b = arg_stack[--arg_sp];
+      00003E 72 5Au00u01      [ 1]  118 	dec	_arg_sp+0
+      000042 5F               [ 1]  119 	clrw	x
+      000043 C6u00u01         [ 1]  120 	ld	a, _arg_sp+0
+      000046 97               [ 1]  121 	ld	xl, a
+      000047 1Cr00r00         [ 2]  122 	addw	x, #(_arg_stack+0)
+      00004A F6               [ 1]  123 	ld	a, (x)
+                                    124 ;	../command.c: 50: arg_stack[arg_sp++] = a + b;
+      00004B 41               [ 1]  125 	exg	a, xl
+      00004C C6u00u01         [ 1]  126 	ld	a, _arg_sp+0
+      00004F 41               [ 1]  127 	exg	a, xl
+      000050 72 5Cu00u01      [ 1]  128 	inc	_arg_sp+0
+      000054 02               [ 1]  129 	rlwa	x
+      000055 4F               [ 1]  130 	clr	a
+      000056 01               [ 1]  131 	rrwa	x
+      000057 1Cr00r00         [ 2]  132 	addw	x, #(_arg_stack+0)
+      00005A 1B 01            [ 1]  133 	add	a, (0x01, sp)
+      00005C F7               [ 1]  134 	ld	(x), a
+                                    135 ;	../command.c: 51: }
+      00005D 84               [ 1]  136 	pop	a
+      00005E 81               [ 4]  137 	ret
+                                    138 ;	../command.c: 53: static void stack_mult()
+                                    139 ;	-----------------------------------------
+                                    140 ;	 function stack_mult
+                                    141 ;	-----------------------------------------
+      00005F                        142 _stack_mult:
+                                    143 ;	../command.c: 57: a = arg_stack[--arg_sp];
+      00005F 72 5Au00u01      [ 1]  144 	dec	_arg_sp+0
+      000063 5F               [ 1]  145 	clrw	x
+      000064 C6u00u01         [ 1]  146 	ld	a, _arg_sp+0
+      000067 97               [ 1]  147 	ld	xl, a
+      000068 D6u00u00         [ 1]  148 	ld	a, (_arg_stack+0, x)
+      00006B 90 97            [ 1]  149 	ld	yl, a
+                                    150 ;	../command.c: 58: b = arg_stack[--arg_sp];
+      00006D 72 5Au00u01      [ 1]  151 	dec	_arg_sp+0
+      000071 5F               [ 1]  152 	clrw	x
+      000072 C6u00u01         [ 1]  153 	ld	a, _arg_sp+0
+      000075 97               [ 1]  154 	ld	xl, a
+      000076 1Cr00r00         [ 2]  155 	addw	x, #(_arg_stack+0)
+      000079 F6               [ 1]  156 	ld	a, (x)
+                                    157 ;	../command.c: 60: arg_stack[arg_sp++] = a * b;
+      00007A 41               [ 1]  158 	exg	a, xl
+      00007B C6u00u01         [ 1]  159 	ld	a, _arg_sp+0
+      00007E 41               [ 1]  160 	exg	a, xl
+      00007F 72 5Cu00u01      [ 1]  161 	inc	_arg_sp+0
+      000083 02               [ 1]  162 	rlwa	x
+      000084 4F               [ 1]  163 	clr	a
+      000085 01               [ 1]  164 	rrwa	x
+      000086 1Cr00r00         [ 2]  165 	addw	x, #(_arg_stack+0)
+      000089 90 42            [ 4]  166 	mul	y, a
+      00008B 90 9F            [ 1]  167 	ld	a, yl
+      00008D F7               [ 1]  168 	ld	(x), a
+                                    169 ;	../command.c: 61: }
+      00008E 81               [ 4]  170 	ret
+                                    171 ;	../command.c: 63: static void stack_dup()
+                                    172 ;	-----------------------------------------
+                                    173 ;	 function stack_dup
+                                    174 ;	-----------------------------------------
+      00008F                        175 _stack_dup:
+                                    176 ;	../command.c: 67: a = arg_stack[arg_sp - 1];
+      00008F C6u00u01         [ 1]  177 	ld	a, _arg_sp+0
+      000092 4A               [ 1]  178 	dec	a
+      000093 97               [ 1]  179 	ld	xl, a
+      000094 49               [ 1]  180 	rlc	a
+      000095 4F               [ 1]  181 	clr	a
+      000096 A2 00            [ 1]  182 	sbc	a, #0x00
+      000098 95               [ 1]  183 	ld	xh, a
+      000099 1Cr00r00         [ 2]  184 	addw	x, #(_arg_stack+0)
+      00009C F6               [ 1]  185 	ld	a, (x)
+                                    186 ;	../command.c: 69: arg_stack[arg_sp++] = a;
+      00009D 41               [ 1]  187 	exg	a, xl
+      00009E C6u00u01         [ 1]  188 	ld	a, _arg_sp+0
+      0000A1 41               [ 1]  189 	exg	a, xl
+      0000A2 72 5Cu00u01      [ 1]  190 	inc	_arg_sp+0
+      0000A6 02               [ 1]  191 	rlwa	x
+      0000A7 4F               [ 1]  192 	clr	a
+      0000A8 01               [ 1]  193 	rrwa	x
+      0000A9 D7u00u00         [ 1]  194 	ld	(_arg_stack+0, x), a
+                                    195 ;	../command.c: 70: }
+      0000AC 81               [ 4]  196 	ret
+                                    197 ;	../command.c: 72: static void stack_pop()
+                                    198 ;	-----------------------------------------
+                                    199 ;	 function stack_pop
+                                    200 ;	-----------------------------------------
+      0000AD                        201 _stack_pop:
+                                    202 ;	../command.c: 76: if (arg_sp == 0) {
+      0000AD 72 5Du00u01      [ 1]  203 	tnz	_arg_sp+0
+      0000B1 26 12            [ 1]  204 	jrne	00102$
+                                    205 ;	../command.c: 78: putchar('-'); putchar('1'); putchar('\n');
+      0000B3 AE 00 2D         [ 2]  206 	ldw	x, #0x002d
+      0000B6 CDr00r00         [ 4]  207 	call	_putchar
+      0000B9 AE 00 31         [ 2]  208 	ldw	x, #0x0031
+      0000BC CDr00r00         [ 4]  209 	call	_putchar
+      0000BF AE 00 0A         [ 2]  210 	ldw	x, #0x000a
+                                    211 ;	../command.c: 79: return;
+      0000C2 CCr00r00         [ 2]  212 	jp	_putchar
+      0000C5                        213 00102$:
+                                    214 ;	../command.c: 82: c = (char) arg_stack[--arg_sp];
+      0000C5 72 5Au00u01      [ 1]  215 	dec	_arg_sp+0
+      0000C9 5F               [ 1]  216 	clrw	x
+      0000CA C6u00u01         [ 1]  217 	ld	a, _arg_sp+0
+      0000CD 97               [ 1]  218 	ld	xl, a
+      0000CE D6u00u00         [ 1]  219 	ld	a, (_arg_stack+0, x)
+                                    220 ;	../command.c: 84: c += 48;
+      0000D1 AB 30            [ 1]  221 	add	a, #0x30
+                                    222 ;	../command.c: 86: putchar(c); putchar('\n');
+      0000D3 5F               [ 1]  223 	clrw	x
+      0000D4 97               [ 1]  224 	ld	xl, a
+      0000D5 CDr00r00         [ 4]  225 	call	_putchar
+      0000D8 AE 00 0A         [ 2]  226 	ldw	x, #0x000a
+                                    227 ;	../command.c: 87: }
+      0000DB CCr00r00         [ 2]  228 	jp	_putchar
+                                    229 ;	../command.c: 91: static char * format_integer(uint8_t n)
+                                    230 ;	-----------------------------------------
+                                    231 ;	 function format_integer
+                                    232 ;	-----------------------------------------
+      0000DE                        233 _format_integer:
+                                    234 ;	../command.c: 94: return "";
+      0000DE AEr00r00         [ 2]  235 	ldw	x, #(___str_0+0)
+                                    236 ;	../command.c: 95: }
+      0000E1 81               [ 4]  237 	ret
+                                    238 ;	../command.c: 99: static void print_systick()
+                                    239 ;	-----------------------------------------
+                                    240 ;	 function print_systick
+                                    241 ;	-----------------------------------------
+      0000E2                        242 _print_systick:
+                                    243 ;	../command.c: 101: printf("systick: %d", get_ticks());
+      0000E2 CDr00r00         [ 4]  244 	call	_get_ticks
+      0000E5 89               [ 2]  245 	pushw	x
+      0000E6 90 89            [ 2]  246 	pushw	y
+      0000E8 4Br01            [ 1]  247 	push	#<(___str_1+0)
+      0000EA 4Bs00            [ 1]  248 	push	#((___str_1+0) >> 8)
+      0000EC CDr00r00         [ 4]  249 	call	_printf
+      0000EF 5B 06            [ 2]  250 	addw	sp, #6
+                                    251 ;	../command.c: 102: }
+      0000F1 81               [ 4]  252 	ret
+                                    253 ;	../command.c: 106: static void led_control()
+                                    254 ;	-----------------------------------------
+                                    255 ;	 function led_control
+                                    256 ;	-----------------------------------------
+      0000F2                        257 _led_control:
+                                    258 ;	../command.c: 109: }
+      0000F2 81               [ 4]  259 	ret
+                                    260 ;	../command.c: 113: void init_cmd()
+                                    261 ;	-----------------------------------------
+                                    262 ;	 function init_cmd
+                                    263 ;	-----------------------------------------
+      0000F3                        264 _init_cmd:
+                                    265 ;	../command.c: 115: puts("ver 0.1 init\n");
+      0000F3 AEr00r0D         [ 2]  266 	ldw	x, #(___str_2+0)
+                                    267 ;	../command.c: 116: }
+      0000F6 CCr00r00         [ 2]  268 	jp	_puts
+                                    269 ;	../command.c: 118: void process_cmd()
+                                    270 ;	-----------------------------------------
+                                    271 ;	 function process_cmd
+                                    272 ;	-----------------------------------------
+      0000F9                        273 _process_cmd:
+                                    274 ;	../command.c: 120: switch (cmd_buf) {
+      0000F9 C6u00u00         [ 1]  275 	ld	a, _cmd_buf+0
+      0000FC A1 2A            [ 1]  276 	cp	a, #0x2a
+      0000FE 26 03            [ 1]  277 	jrne	00208$
+      000100 CCr00r5F         [ 2]  278 	jp	_stack_mult
+      000103                        279 00208$:
+      000103 A1 2B            [ 1]  280 	cp	a, #0x2b
+      000105 26 03            [ 1]  281 	jrne	00211$
+      000107 CCr00r2F         [ 2]  282 	jp	_stack_plus
+      00010A                        283 00211$:
+      00010A A1 2E            [ 1]  284 	cp	a, #0x2e
+      00010C 26 03            [ 1]  285 	jrne	00214$
+      00010E CCr00rAD         [ 2]  286 	jp	_stack_pop
+      000111                        287 00214$:
+      000111 A1 30            [ 1]  288 	cp	a, #0x30
+      000113 26 03            [ 1]  289 	jrne	00217$
+      000115 CCr00r11         [ 2]  290 	jp	_stack_push
+      000118                        291 00217$:
+      000118 A1 31            [ 1]  292 	cp	a, #0x31
+      00011A 26 03            [ 1]  293 	jrne	00220$
+      00011C CCr00r11         [ 2]  294 	jp	_stack_push
+      00011F                        295 00220$:
+      00011F A1 32            [ 1]  296 	cp	a, #0x32
+      000121 26 03            [ 1]  297 	jrne	00223$
+      000123 CCr00r11         [ 2]  298 	jp	_stack_push
+      000126                        299 00223$:
+      000126 A1 33            [ 1]  300 	cp	a, #0x33
+      000128 26 03            [ 1]  301 	jrne	00226$
+      00012A CCr00r11         [ 2]  302 	jp	_stack_push
+      00012D                        303 00226$:
+      00012D A1 34            [ 1]  304 	cp	a, #0x34
+      00012F 26 03            [ 1]  305 	jrne	00229$
+      000131 CCr00r11         [ 2]  306 	jp	_stack_push
+      000134                        307 00229$:
+      000134 A1 35            [ 1]  308 	cp	a, #0x35
+      000136 26 03            [ 1]  309 	jrne	00232$
+      000138 CCr00r11         [ 2]  310 	jp	_stack_push
+      00013B                        311 00232$:
+      00013B A1 36            [ 1]  312 	cp	a, #0x36
+      00013D 26 03            [ 1]  313 	jrne	00235$
+      00013F CCr00r11         [ 2]  314 	jp	_stack_push
+      000142                        315 00235$:
+      000142 A1 37            [ 1]  316 	cp	a, #0x37
+      000144 26 03            [ 1]  317 	jrne	00238$
+      000146 CCr00r11         [ 2]  318 	jp	_stack_push
+      000149                        319 00238$:
+      000149 A1 38            [ 1]  320 	cp	a, #0x38
+      00014B 26 03            [ 1]  321 	jrne	00241$
+      00014D CCr00r11         [ 2]  322 	jp	_stack_push
+      000150                        323 00241$:
+      000150 A1 39            [ 1]  324 	cp	a, #0x39
+      000152 26 03            [ 1]  325 	jrne	00244$
+      000154 CCr00r11         [ 2]  326 	jp	_stack_push
+      000157                        327 00244$:
+      000157 A1 63            [ 1]  328 	cp	a, #0x63
+      000159 26 03            [ 1]  329 	jrne	00247$
+      00015B CCr00r00         [ 2]  330 	jp	_stack_clear
+      00015E                        331 00247$:
+      00015E A1 64            [ 1]  332 	cp	a, #0x64
+      000160 26 03            [ 1]  333 	jrne	00250$
+      000162 CCr00r8F         [ 2]  334 	jp	_stack_dup
+      000165                        335 00250$:
+      000165 A1 6C            [ 1]  336 	cp	a, #0x6c
+      000167 26 03            [ 1]  337 	jrne	00253$
+      000169 CCr00r00         [ 2]  338 	jp	_Toggle
+      00016C                        339 00253$:
+      00016C A1 74            [ 1]  340 	cp	a, #0x74
+      00016E 26 03            [ 1]  341 	jrne	00118$
+                                    342 ;	../command.c: 122: case 'c':
+                                    343 ;	../command.c: 123: stack_clear();
+                                    344 ;	../command.c: 124: break;
+                                    345 ;	../command.c: 126: case 'd':
+                                    346 ;	../command.c: 127: stack_dup();
+                                    347 ;	../command.c: 128: break;
+                                    348 ;	../command.c: 130: case 'l':
+                                    349 ;	../command.c: 132: Toggle();
+                                    350 ;	../command.c: 133: break;
+                                    351 ;	../command.c: 135: case 't':
+                                    352 ;	../command.c: 136: print_systick();
+                                    353 ;	../command.c: 137: break;
+                                    354 ;	../command.c: 140: case '5': case '6': case '7': case '8': case '9':
+                                    355 ;	../command.c: 142: stack_push();
+                                    356 ;	../command.c: 143: break;
+                                    357 ;	../command.c: 145: case '+':
+                                    358 ;	../command.c: 146: stack_plus();
+                                    359 ;	../command.c: 147: break;
+                                    360 ;	../command.c: 149: case '*':
+                                    361 ;	../command.c: 150: stack_mult();
+                                    362 ;	../command.c: 151: break;
+                                    363 ;	../command.c: 153: case '.':
+                                    364 ;	../command.c: 154: stack_pop();
+                                    365 ;	../command.c: 155: break;
+      000170 CCr00rE2         [ 2]  366 	jp	_print_systick
+                                    367 ;	../command.c: 157: default:
+      000173                        368 00118$:
+                                    369 ;	../command.c: 158: putchar('?'); putchar('\n');
+      000173 AE 00 3F         [ 2]  370 	ldw	x, #0x003f
+      000176 CDr00r00         [ 4]  371 	call	_putchar
+      000179 AE 00 0A         [ 2]  372 	ldw	x, #0x000a
+                                    373 ;	../command.c: 160: }
+                                    374 ;	../command.c: 161: }
+      00017C CCr00r00         [ 2]  375 	jp	_putchar
+                                    376 	.area CODE
+                                    377 	.area CONST
+                                    378 	.area CONST
+      000000                        379 ___str_0:
+      000000 00                     380 	.db 0x00
+                                    381 	.area CODE
+                                    382 	.area CONST
+      000001                        383 ___str_1:
+      000001 73 79 73 74 69 63 6B   384 	.ascii "systick: %d"
+             3A 20 25 64
+      00000C 00                     385 	.db 0x00
+                                    386 	.area CODE
+                                    387 	.area CONST
+      00000D                        388 ___str_2:
+      00000D 76 65 72 20 30 2E 31   389 	.ascii "ver 0.1 init"
+             20 69 6E 69 74
+      000019 0A                     390 	.db 0x0a
+      00001A 00                     391 	.db 0x00
+                                    392 	.area CODE
+                                    393 	.area INITIALIZER
+      000000                        394 __xinit__cmd_buf:
+      000000 00                     395 	.db #0x00	; 0
+      000001                        396 __xinit__arg_sp:
+      000001 00                     397 	.db #0x00	; 0
+                                    398 	.area CABS (ABS)

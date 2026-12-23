@@ -1,0 +1,60 @@
+digraph Signal_Flow {
+    rankdir=TB;
+    bgcolor=white;
+    fontname="Arial";
+    fontsize=10;
+    
+    node [fontname="Arial", fontsize=9, style=filled];
+    edge [fontname="Arial", fontsize=8];
+    
+    /* Stage 1: Raw Audio */
+    audio [label="Raw Audio (WAV)\nFloat: -1.0 to +1.0\nExample: -0.5, 0.2, 0.8, 0.3",
+           shape=box, fillcolor="#FFE6E6"];
+    
+    /* Stage 2: Sample Buffering */
+    buffer [label="Sample Buffer (64 samples)\nADC range: 0-4095\nExample: 2048, 2100, 2200",
+            shape=box, fillcolor="#E6F2FF"];
+    
+    /* Stage 3: Goertzel */
+    goertzel_out [label="Goertzel Filters\nMark 1200Hz: 150000\nSpace 2200Hz: 25000\nDecision: Symbol=1",
+                  shape=box, fillcolor="#E6FFE6"];
+    
+    /* Stage 4: FSK Symbol Stream */
+    symbols [label="FSK Symbol Stream\n1,1,1,0,1,1,0,0,1,0,0,1,1,0,1,1\n(mark/space sequence)",
+             shape=box, fillcolor="#FFFFE6"];
+    
+    /* Stage 5: NRZI Decode */
+    nrzi [label="NRZI Bit Decoder\nNo transition: 1\nTransition: 0",
+          shape=box, fillcolor="#FFE6F2"];
+    
+    /* Stage 6: Bit Stream */
+    bits [label="Decoded Bit Stream\n11001101 (0xCD)\n11111110 (0xFE) FLAG\n01000011 (0x43)",
+          shape=box, fillcolor="#F2E6FF"];
+    
+    /* Stage 7: Frame Sync */
+    sync [label="Frame Sync Detect\nLook for: 01111110 (0x7E)\nState: SYNCING->IN_FRAME",
+          shape=box, fillcolor="#FFCCCC"];
+    
+    /* Stage 8: Frame Assembly */
+    frame_asm [label="Frame Assembly\nBit stuffing removal\nAX.25: FLAG|DEST|SRC|PID|DATA|FCS|FLAG",
+               shape=box, fillcolor="#CCFFCC"];
+    
+    /* Stage 9: CRC Check */
+    crc [label="CRC-CCITT Validation\nPoly: 0x1021\nCalc vs Received",
+         shape=box, fillcolor="#CCCCFF"];
+    
+    /* Stage 10: Output */
+    output [label="Complete Packet\nSource: N0CALL-1\nDestination: W5XYZ\nPayload: Hello World",
+            shape=box, fillcolor="#CCFFCC"];
+    
+    /* Connections */
+    audio -> buffer [label="normalize"];
+    buffer -> goertzel_out [label="DFT"];
+    goertzel_out -> symbols [label="compare"];
+    symbols -> nrzi [label="decode"];
+    nrzi -> bits [label="NRZI"];
+    bits -> sync [label="find 0x7E"];
+    sync -> frame_asm [label="start"];
+    frame_asm -> crc [label="validate"];
+    crc -> output [label="accept"];
+}

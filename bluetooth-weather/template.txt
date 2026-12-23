@@ -1,0 +1,19 @@
+project_template/
+│
+├── config/
+│   ├── sdk_config.h
+│   ├── memory_map.h
+│
+├── linker/
+│   └── nrf51_clean.ld
+│
+├── src/
+│   ├── main.c
+│   ├── startup_nrf51.s
+│
+├── include/
+│   └── app.h
+│
+└── ses/
+    └── project.emProject
+

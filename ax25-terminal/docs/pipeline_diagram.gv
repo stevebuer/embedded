@@ -1,0 +1,74 @@
+digraph AX25_Decoder_Pipeline {
+    rankdir=LR;
+    bgcolor=white;
+    fontname="Arial";
+    
+    node [shape=box, style=filled, fillcolor=lightblue, fontname="Arial"];
+    edge [fontname="Arial", fontsize=10];
+    
+    /* Input */
+    input [label="WAV File\n(mono, any sample rate)", fillcolor=lightyellow];
+    
+    /* libsndfile */
+    libsnd [label="libsndfile\nAudio I/O", fillcolor=lightcyan];
+    
+    /* Sample processing */
+    samples [label="Sample Buffer\n(64 samples/block)", fillcolor=lightblue];
+    
+    /* FSK Detector */
+    goertzel [label="Goertzel Filters\n1200 Hz (Mark)\n2200 Hz (Space)", fillcolor=lightgreen];
+    
+    /* Symbol output */
+    symbols [label="FSK Symbols\n(0 or 1)", fillcolor=lightyellow];
+    
+    /* Bit Decoder */
+    nrzi [label="NRZI Bit Decoder\nSymbol → Bit", fillcolor=lightgreen];
+    
+    /* Bits output */
+    bits [label="Decoded Bits\n(0 or 1)", fillcolor=lightyellow];
+    
+    /* Frame Decoder */
+    frame [label="Frame Decoder\nSync/Bit Stuffing\nCRC Calculation", fillcolor=lightcoral];
+    
+    /* Frame output */
+    frame_data [label="Complete Frames\n(after 0x7E markers)", fillcolor=lightyellow];
+    
+    /* CRC Validation */
+    crc [label="CRC Validation\nFCS Check", fillcolor=lightcyan];
+    
+    /* Output */
+    output [label="Decoded Packets\n+ Statistics", fillcolor=lightgreen, shape=ellipse];
+    
+    /* Edges */
+    input -> libsnd [label="filename"];
+    libsnd -> samples [label="float samples\n-1.0 to 1.0"];
+    samples -> goertzel [label="64 samples\nper block"];
+    goertzel -> symbols [label="Mark/Space\ndetected"];
+    symbols -> nrzi [label="symbol stream"];
+    nrzi -> bits [label="bit stream"];
+    bits -> frame [label="bit sequence"];
+    frame -> frame_data [label="when 0x7E found"];
+    frame_data -> crc [label="raw frame bytes"];
+    crc -> output [label="valid/invalid"];
+    
+    /* Statistics box */
+    stats [label="Statistics\n• Frames found\n• CRC valid/invalid\n• Mark/Space counts\n• Sync events", 
+           fillcolor=lavender, shape=box, style="rounded,filled"];
+    
+    output -> stats [label="accum."];
+    
+    /* Legend */
+    subgraph cluster_legend {
+        style=dashed;
+        label="Key Frequencies";
+        legend1 [label="Mark: 1200 Hz → 1", fillcolor=none, shape=plaintext];
+        legend2 [label="Space: 2200 Hz → 0", fillcolor=none, shape=plaintext];
+    }
+    
+    /* Signal flow annotation */
+    subgraph cluster_flow {
+        style=dashed;
+        label="Signal Flow";
+        flow1 [label="Audio → FSK → NRZI → Frames", fillcolor=none, shape=plaintext];
+    }
+}
