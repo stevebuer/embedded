@@ -1,3 +1,4 @@
 *.o
 stm8s-temperature/.env
 msp430-sensor/build/*
+build/
